@@ -1,0 +1,7 @@
+negative rent  -> HTTP 400
+text rent      -> HTTP 400
+unknown area   -> HTTP 400
+empty name     -> HTTP 400
+unknown room       -> HTTP 404
+rate 5 (too low)   -> HTTP 400
+rooms before/after : 20 / 20

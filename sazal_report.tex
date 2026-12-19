@@ -1,0 +1,145 @@
+% Compile with: xelatex sazal_report.tex  (run twice)
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{graphicx,booktabs,longtable,array,fancyvrb,hyperref,float}
+\usepackage{enumitem}
+\setmainfont{DejaVu Serif}
+\setmonofont{DejaVu Sans Mono}[Scale=0.8]
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{K-Nest Goshiwon Finder\\\large Term Project Final Report\\Basic Programming Using Python}
+\author{MD Rashedul Islam Sazal (202616321)\\Konkuk University}
+\date{December 2026}
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Overview}
+\subsection{Topic and purpose}
+International students in Seoul, especially from Bangladesh, often find a goshiwon (small rented room) through word of mouth and agents. Prices, deposits and lease risks are hard to compare. K-Nest Goshiwon Finder is a small Flask web site that lists goshiwons near Konkuk and other universities, ranks them with a transparent Housing Score, and gives three money tools: lease-risk check, 6-month runway and a KRW/BDT/USD converter. All data is fictional demo data.
+
+\subsection{Main features}
+\begin{itemize}[noitemsep]
+\item Search and filter by area, university, rent, room type, gender rule, Bangla-friendly.
+\item Housing Score = 45\% affordability + 30\% deposit fit + 25\% walking distance.
+\item Lease risk = (prior debt + deposit) / building value $\times$ 100: SAFE $<$ 60, MODERATE 60--75, HIGH $>$ 75.
+\item 6-month runway with D-2 visa part-time work hours.
+\item Add a room, update exchange rates (with concurrency protection).
+\end{itemize}
+
+\subsection{Runtime environment}
+Python 3.11 or newer, Flask 3.1 (only external package), SQLite 3 through the standard \code{sqlite3} module (tested with SQLite 3.53). \textbf{Database note:} the project guide mentions PostgreSQL 16 as an example. This project uses SQLite, as in the Week~15 sample code, because it needs no server and runs with one command. Section~5 explains how the transaction and concurrency requirements are met with SQLite's own rules.
+
+\section{Requirements and user scenarios}
+\subsection{Requirements}
+\begin{longtable}{@{}p{2cm}p{12cm}@{}}
+\toprule ID & Requirement\\\midrule\endhead
+REQ-01 & Search and filter rooms.\\
+REQ-02 & Every room has a Housing Score.\\
+REQ-03 & Lease-risk check with three levels.\\
+REQ-04 & 6-month runway including D-2 work income.\\
+REQ-05 & Currency conversion and rate update.\\
+REQ-06 & Add a room; wrong input is rejected and nothing is saved.\\
+REQ-07 & Data persists; parallel users get no duplicate ids and no lost updates.\\\bottomrule
+\end{longtable}
+
+\subsection{User scenarios}
+\textbf{SC-01 (normal).} The student filters rooms in Hwayang-dong under 450,000 KRW, opens a room, then adds a missing room with the form. The room is saved in one transaction and shown at \code{/goshiwon/C001}.
+
+\textbf{SC-02 (exception: invalid input).} The student enters rent \code{-5}. The server answers HTTP 400 with a message and saves nothing.
+
+\textbf{SC-03 (exception: simultaneous rate change).} Two students open the calculator with rate version 1. The first saves; the second is rejected with HTTP 409 because the version is old.
+
+\textbf{SC-04 (exception: interruption).} The process is stopped inside a write. The transaction is rolled back.
+
+\subsection{Diagrams}
+\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{img/usecase.png}\caption{Use-case diagram}\end{figure}
+\begin{figure}[H]\centering\includegraphics[height=0.42\textheight]{img/seq_add.png}\caption{Sequence diagram: add a room (SC-01, SC-02)}\end{figure}
+\begin{figure}[H]\centering\includegraphics[height=0.38\textheight]{img/seq_rates.png}\caption{Sequence diagram: simultaneous rate update (SC-03)}\end{figure}
+
+\section{Database design}
+\subsection{ERD}
+\begin{figure}[H]\centering\includegraphics[height=0.62\textheight]{img/erd.png}\caption{ERD (also in \code{sazal\_erd.pdf})}\end{figure}
+
+\subsection{Tables, columns and constraints}
+\textbf{areas}: \code{name} PK; \code{university} NOT NULL, CHECK in the 7 allowed universities.
+
+\textbf{listings}: \code{id} PK (G001.. sample, C001.. student); \code{name} NOT NULL, length 2--60; \code{area} NOT NULL, FK to \code{areas(name)} (ON DELETE RESTRICT); \code{rent} CHECK 100000--1500000; \code{deposit} CHECK 0--5000000; \code{minutes} CHECK 1--90; \code{room\_type} and \code{gender} CHECK in fixed lists; \code{bangla, meals, utilities} CHECK 0/1; \code{min\_stay} CHECK 1--12; \code{note} length $\le$ 200, default empty; \code{img} CHECK 1--6; \code{source} CHECK sample/community. Optional text fields are NOT NULL with an empty-string default, so there is no NULL handling in queries.
+
+\textbf{rates}: \code{pair} PK, CHECK in (USD\_KRW, BDT\_USD); \code{value} REAL with a CHECK range per pair; \code{updated} text; \code{version} integer $\ge 1$ for optimistic locking.
+
+\subsection{Third normal form}
+All non-key columns depend on the key only. The university used to be stored in every listing, but it depends on the area, not on the room. It was therefore moved to \code{areas}, so a listing holds only the area name and the university is read with a JOIN. \code{rates} has one row per currency pair, each value depends only on the pair. No table has repeating groups (1NF), no partial dependency because every key is a single column (2NF), and no transitive dependency (3NF).
+
+\section{Queries and indexes}
+\subsection{Feature, function and query}
+\begin{longtable}{@{}p{3.1cm}p{4.2cm}p{7cm}@{}}
+\toprule Feature & Function & Query\\\midrule\endhead
+Search rooms & \code{load\_listings} & \code{SELECT l.*, a.university FROM listings l JOIN areas a ON a.name=l.area ORDER BY l.id}; the filter and score are applied in \code{logic.py}\\
+Room detail & \code{find\_listing} & same SELECT with \code{WHERE l.id = ?}\\
+Add room & \code{insert\_listing} & \code{SELECT COUNT(*), MAX(...) FROM listings WHERE source='community'} then \code{INSERT INTO listings (...) VALUES (?,...)}\\
+Read rates & \code{get\_rates} & \code{SELECT pair, value, updated, version FROM rates}\\
+Update rates & \code{set\_rates} & \code{UPDATE rates SET value=?, updated=?, version=version+1 WHERE pair=? AND version=?}\\\bottomrule
+\end{longtable}
+
+\subsection{Indexes and EXPLAIN}
+Indexes: \code{idx\_listings\_area\_rent (area, rent)}, \code{idx\_listings\_rent (rent)}, \code{idx\_listings\_source (source)}. Primary keys create automatic indexes. Real output of \code{EXPLAIN QUERY PLAN} (SQLite 3.53.1):
+\VerbatimInput[fontsize=\scriptsize,frame=single]{evidence/explain.txt}
+With only 20 sample rows a full scan would also be fast; the indexes are for the design and for growth of the community list (cap 200 rows in the demo).
+
+\subsection{SQL injection prevention}
+Every query that uses user input has \code{?} placeholders and passes values as parameters; no SQL text is built from input. The only f-string builds the column list from the fixed constant \code{COLUMNS}, not from input. In addition, \code{parse\_listing} checks every value against allowed lists and ranges, and Jinja2 escapes HTML output (test \code{test\_html\_is\_escaped}).
+
+\section{Transactions and concurrency}
+\subsection{Transaction scope}
+Each write is one transaction opened by the \code{transaction()} context manager: \code{BEGIN IMMEDIATE} \ldots{} \code{COMMIT}. \code{insert\_listing} reads the next id and inserts the row inside the same transaction. \code{set\_rates} updates both rates in one transaction.
+
+\subsection{Isolation level and reason}
+SQLite transactions are SERIALIZABLE: only one writer can run at a time. \code{BEGIN IMMEDIATE} takes the write lock at the start, so the ``read next id, then insert'' step cannot interleave with another writer. The first version of the project used \code{COUNT(*)} then \code{INSERT} without a lock; two parallel users could get the same id. This was fixed and is covered by a test with 20 threads.
+
+\subsection{Lost-update prevention}
+Rates use optimistic locking with the \code{version} column. The form carries the version the user saw. \code{UPDATE \ldots{} WHERE version = ?} changes 0 rows if somebody saved first; the program then raises \code{ConflictError} and answers HTTP 409.
+
+\subsection{Deadlock handling}
+Because \code{BEGIN IMMEDIATE} takes the only write lock up front and the code never holds a read lock while waiting for a write lock, a circular wait cannot happen. If another writer holds the lock, the connection waits up to 10 seconds (busy timeout). Then \code{\_with\_retry} retries up to three times with a short sleep and finally raises \code{BusyError}, shown to the user as HTTP 503.
+
+\subsection{Rollback on failure}
+On any exception, including \code{KeyboardInterrupt}, \code{transaction()} issues \code{ROLLBACK} and re-raises. A failed CHECK or FK constraint raises \code{IntegrityError}, which is rolled back and reported as a normal validation error.
+
+\section{Test results}
+44 automated tests (\code{python3 -m unittest}) pass. The full list is in \code{docs/sazal\_spec.xlsx}, sheet ``Test'', with expected result, actual result and pass/fail for 20 cases.
+
+\begin{longtable}{@{}p{1.1cm}p{5cm}p{5.5cm}p{1.2cm}@{}}
+\toprule ID & Case & Actual result & Result\\\midrule\endhead
+T-01 & Filter area and rent & only matching rooms, HTTP 200 & PASS\\
+T-03 & Lease thresholds & SAFE / MODERATE / HIGH & PASS\\
+T-07 & Add valid room & 302, rooms 20 $\to$ 21 & PASS\\
+T-08 & Invalid input (4 cases) & HTTP 400, rooms 20 / 20 & PASS\\
+T-11 & 20 parallel inserts & 20 unique ids, 20 $\to$ 40 & PASS\\
+T-12 & Old rate version & second save blocked & PASS\\
+T-14 & Ctrl+C in transaction & rollback, 20 rooms stay 20 & PASS\\
+T-17 & Index used & \code{idx\_listings\_area\_rent} & PASS\\\bottomrule
+\end{longtable}
+
+\subsection{Demo situation 1: normal run}
+\VerbatimInput[fontsize=\scriptsize,frame=single]{evidence/demo_normal.txt}
+\subsection{Demo situation 2: concurrent transactions}
+\VerbatimInput[fontsize=\scriptsize,frame=single]{evidence/demo_concurrent.txt}
+\subsection{Demo situation 3: invalid input}
+\VerbatimInput[fontsize=\scriptsize,frame=single]{evidence/demo_invalid.txt}
+\subsection{Demo situation 4: interruption and rollback}
+\VerbatimInput[fontsize=\scriptsize,frame=single]{evidence/demo_rollback.txt}
+
+\section{Conclusion}
+\textbf{Limitations.} SQLite allows one writer at a time, so it is not meant for heavy traffic. Authentication is not implemented, so anybody can add a room or change a rate. Rooms, prices and exchange rates are fictional sample data, not live market data. The Housing Score weights are my own choice and are not validated with real students.
+
+\textbf{Improvements.} Move to PostgreSQL with row-level locks for many users; add login and an admin review of added rooms; load real exchange rates; add photos and a map; collect feedback from students to tune the score weights.
+
+\appendix
+\section{Appendix}
+Repository: \url{https://github.com/sajalbd89-beep/k-nest-gowshin-finder-python-project}\\
+Demo video: \url{https://youtu.be/kPq-UCiem7g}
+\end{document}

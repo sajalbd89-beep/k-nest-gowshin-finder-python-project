@@ -1,0 +1,30 @@
+erDiagram
+    areas ||--o{ listings : "area (FK)"
+    areas {
+        TEXT name PK
+        TEXT university "NOT NULL, CHECK in list"
+    }
+    listings {
+        TEXT id PK "G001 or C001"
+        TEXT name "NOT NULL, 2-60 chars"
+        TEXT area FK "NOT NULL"
+        TEXT station "default empty"
+        INTEGER rent "CHECK 100000-1500000"
+        INTEGER deposit "CHECK 0-5000000"
+        INTEGER minutes "CHECK 1-90"
+        TEXT room_type "CHECK 3 values"
+        TEXT gender "CHECK 3 values"
+        INTEGER bangla "CHECK 0/1"
+        INTEGER meals "CHECK 0/1"
+        INTEGER utilities "CHECK 0/1"
+        INTEGER min_stay "CHECK 1-12"
+        TEXT note "max 200"
+        INTEGER img "CHECK 1-6"
+        TEXT source "sample or community"
+    }
+    rates {
+        TEXT pair PK "USD_KRW or BDT_USD"
+        REAL value "CHECK range per pair"
+        TEXT updated
+        INTEGER version "optimistic lock"
+    }

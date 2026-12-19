@@ -1,0 +1,49 @@
+test_add_room_saves_and_redirects (test_app.AppTests.test_add_room_saves_and_redirects) ... ok
+test_bad_add_saves_nothing (test_app.AppTests.test_bad_add_saves_nothing) ... ok
+test_bad_filter_is_400 (test_app.AppTests.test_bad_filter_is_400) ... ok
+test_convert_api (test_app.AppTests.test_convert_api) ... ok
+test_find_filters (test_app.AppTests.test_find_filters) ... ok
+test_html_is_escaped (test_app.AppTests.test_html_is_escaped) ... ok
+test_lease_api_and_page (test_app.AppTests.test_lease_api_and_page) ... ok
+test_pages_open (test_app.AppTests.test_pages_open) ... ok
+test_rates_update (test_app.AppTests.test_rates_update) ... ok
+test_restart_keeps_data (test_app.AppTests.test_restart_keeps_data) ... ok
+test_runway_page (test_app.AppTests.test_runway_page) ... ok
+test_unknown_room_is_404 (test_app.AppTests.test_unknown_room_is_404) ... ok
+test_check_rent_range (test_db.ConstraintTests.test_check_rent_range) ... ok
+test_check_room_type (test_db.ConstraintTests.test_check_room_type) ... ok
+test_foreign_key_area (test_db.ConstraintTests.test_foreign_key_area) ... ok
+test_primary_key_unique (test_db.ConstraintTests.test_primary_key_unique) ... ok
+test_rate_check (test_db.ConstraintTests.test_rate_check) ... ok
+test_area_query_uses_index (test_db.IndexTests.test_area_query_uses_index) ... ok
+test_busy_writer_raises_busy_error (test_db.TransactionTests.test_busy_writer_raises_busy_error) ... ok
+test_concurrent_inserts_unique_ids (test_db.TransactionTests.test_concurrent_inserts_unique_ids) ... ok
+test_failed_insert_leaves_nothing (test_db.TransactionTests.test_failed_insert_leaves_nothing) ... ok
+test_insert_assigns_next_id (test_db.TransactionTests.test_insert_assigns_next_id) ... ok
+test_lost_update_prevented (test_db.TransactionTests.test_lost_update_prevented) ... ok
+test_rollback_on_error_inside_transaction (test_db.TransactionTests.test_rollback_on_error_inside_transaction) ... ok
+test_rollback_on_keyboard_interrupt (test_db.TransactionTests.test_rollback_on_keyboard_interrupt) ... ok
+test_two_rates_all_or_nothing (test_db.TransactionTests.test_two_rates_all_or_nothing) ... ok
+test_errors (test_logic.LeaseTests.test_errors) ... ok
+test_gauge_angle (test_logic.LeaseTests.test_gauge_angle) ... ok
+test_levels (test_logic.LeaseTests.test_levels) ... ok
+test_bad_conversion (test_logic.MoneyTests.test_bad_conversion) ... ok
+test_conversion (test_logic.MoneyTests.test_conversion) ... ok
+test_move_in (test_logic.MoneyTests.test_move_in) ... ok
+test_bad_rows (test_logic.ParseTests.test_bad_rows) ... ok
+test_filter_listings (test_logic.ParseTests.test_filter_listings) ... ok
+test_filters (test_logic.ParseTests.test_filters) ... ok
+test_good_row_fills_defaults (test_logic.ParseTests.test_good_row_fills_defaults) ... ok
+test_errors (test_logic.RunwayTests.test_errors) ... ok
+test_runs_out (test_logic.RunwayTests.test_runs_out) ... ok
+test_work_income (test_logic.RunwayTests.test_work_income) ... ok
+test_middle (test_logic.ScoreTests.test_middle) ... ok
+test_perfect_room (test_logic.ScoreTests.test_perfect_room) ... ok
+test_rank_orders_by_score_then_sort (test_logic.ScoreTests.test_rank_orders_by_score_then_sort) ... ok
+test_too_expensive_far_room (test_logic.ScoreTests.test_too_expensive_far_room) ... ok
+test_seed_loads_into_schema (test_logic.SeedTests.test_seed_loads_into_schema) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 1.371s
+
+OK

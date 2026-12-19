@@ -1,0 +1,13 @@
+Q1 filter by area+rent
+  SELECT * FROM listings WHERE area='Hwayang-dong' AND rent<=450000
+   -> SEARCH listings USING INDEX idx_listings_area_rent (area=? AND rent<?)
+Q2 sort by rent
+  SELECT id,rent FROM listings ORDER BY rent
+   -> SCAN listings USING INDEX idx_listings_rent
+Q3 detail by id
+  SELECT l.*,a.university FROM listings l JOIN areas a ON a.name=l.area WHERE l.id='G001'
+   -> SEARCH l USING INDEX sqlite_autoindex_listings_1 (id=?)
+   -> SEARCH a USING INDEX sqlite_autoindex_areas_1 (name=?)
+Q4 count community
+  SELECT COUNT(*) FROM listings WHERE source='community'
+   -> SEARCH listings USING COVERING INDEX idx_listings_source (source=?)

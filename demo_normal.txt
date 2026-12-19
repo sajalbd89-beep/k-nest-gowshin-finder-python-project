@@ -1,0 +1,5 @@
+rooms at start     : 20
+GET /find          : 200
+POST /add          : 302 -> /goshiwon/C001
+rooms after add    : 21
+Housing Score demo : 80 / 100

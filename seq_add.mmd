@@ -1,0 +1,23 @@
+sequenceDiagram
+    actor S as Student
+    participant W as Flask app
+    participant L as logic.parse_listing
+    participant D as SQLite
+    S->>W: POST /add (form)
+    W->>L: validate fields
+    alt invalid input
+        L-->>W: ValueError
+        W-->>S: HTTP 400 + message (nothing saved)
+    else valid
+        W->>D: BEGIN IMMEDIATE
+        D-->>W: write lock
+        W->>D: next id, INSERT listing
+        alt CHECK / FK fails
+            D-->>W: IntegrityError
+            W->>D: ROLLBACK
+            W-->>S: HTTP 400
+        else ok
+            W->>D: COMMIT
+            W-->>S: 302 to /goshiwon/C00x
+        end
+    end

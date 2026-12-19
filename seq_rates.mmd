@@ -1,0 +1,15 @@
+sequenceDiagram
+    actor A as Student A
+    actor B as Student B
+    participant W as Flask app
+    participant D as SQLite
+    A->>W: open calculator (version 1)
+    B->>W: open calculator (version 1)
+    A->>W: save USD_KRW=1450 (v1)
+    W->>D: UPDATE ... WHERE version=1
+    D-->>W: 1 row, version becomes 2
+    W-->>A: saved
+    B->>W: save USD_KRW=1500 (v1)
+    W->>D: UPDATE ... WHERE version=1
+    D-->>W: 0 rows
+    W-->>B: HTTP 409 reload and retry

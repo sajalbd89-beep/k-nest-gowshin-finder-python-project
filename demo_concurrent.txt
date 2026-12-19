@@ -1,0 +1,6 @@
+20 threads inserted at the same time
+ids created        : C001 ... C020
+unique ids         : 20 of 20
+rooms before/after : 20 / 40
+second rate save   : blocked -> Someone else changed the rates first. Reload and try again.
+USD_KRW now        : 1450.0

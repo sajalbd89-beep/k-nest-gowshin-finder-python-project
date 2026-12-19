@@ -1,0 +1,4 @@
+rooms before       : 20
+inside transaction : 14 (rows deleted, not committed)
+interrupted!       : Ctrl+C simulated
+rooms after        : 20 (rolled back)

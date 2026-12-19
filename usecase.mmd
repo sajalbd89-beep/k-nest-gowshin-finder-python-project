@@ -1,0 +1,14 @@
+flowchart LR
+    S([Student]) --> U1(Search and filter rooms)
+    S --> U2(See Housing Score)
+    S --> U3(View room detail and move-in cost)
+    S --> U4(Check lease risk)
+    S --> U5(Calculate 6-month runway)
+    S --> U6(Convert KRW / BDT / USD)
+    S --> U7(Add a room)
+    S --> U8(Update exchange rates)
+    U7 -. includes .-> V[Validate input]
+    U8 -. includes .-> V
+    U1 -. uses .-> D[(SQLite)]
+    U7 -. uses .-> D
+    U8 -. uses .-> D
