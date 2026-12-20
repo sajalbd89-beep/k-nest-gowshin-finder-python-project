@@ -14,5 +14,7 @@
   <div class="row"><span>First month rent</span><b>{{ m.won(cost.first_month) }}</b></div>
   <div class="row"><span>Total to move in</span><b>{{ m.won(cost.total) }}</b></div>
   <div class="row"><span>Rent for one year</span><b>{{ m.won(cost.yearly_rent) }}</b></div>
-  <p><a class="btn" href="{{ url_for('calculator', listing=g.id) }}">Test my budget</a></p></div></div></div>
+  <p><a class="btn" href="{{ url_for('calculator', listing=g.id) }}">Test my budget</a></p></div>
+ <div class="card mt"><h2>Scam checklist</h2>{% for c in ['I saw the room in person or on a live video call.','The contract name matches the owner on the registry.','I pay to the owner\'s bank account, not to a friend or agent.','I have a written contract before I pay.','I checked the building on the Lease safety page.'] %}
+  <label class="chk" style="display:flex;margin:8px 0"><input type="checkbox">{{ c }}</label>{% endfor %}</div></div></div>
 {% endblock %}

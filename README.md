@@ -1,7 +1,7 @@
 # K-Nest Goshiwon Finder
 
 A small Flask + SQLite web site that helps international students in Seoul compare goshiwons (Housing Score, lease-risk check, 6-month runway, KRW/BDT/USD converter).
-Konkuk University - Basic Programming Using Python term project. Student: MD Rashedul Islam Sazal (202616321). All data is fictional.
+Konkuk University - Basic Programming Using Python term project. Team: sazal (individual project). All data is fictional.
 
 ## Runtime
 - Python 3.11+

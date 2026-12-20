@@ -10,7 +10,9 @@
   {{ m.photo(1) }}</section>
 <h2>Top rooms near Konkuk</h2>
 <div class="grid">{% for r in featured %}{{ m.room(r) }}{% endfor %}</div>
-<div class="two"><div class="card"><h2>Right now</h2>
+<div class="card map"><h2>Rooms on the map</h2><p class="note">Not to scale. Choose an area to see its rooms.</p>
+  <div class="pins">{% for area, pos in pins.items() %}<a href="{{ url_for('find', area=area) }}" style="left:{{ pos[0] }}%;top:{{ pos[1] }}%">{{ area }} ({{ counts.get(area, 0) }})</a>{% endfor %}</div></div>
+<div class="two mt"><div class="card"><h2>Right now</h2>
   <div class="row"><span>Rooms listed</span><b>{{ stats.count }}</b></div>
   <div class="row"><span>Average rent</span><b>{{ m.won(stats.avg_rent) }}</b></div>
   <div class="row"><span>Lowest rent</span><b>{{ m.won(stats.min_rent) }}</b></div>

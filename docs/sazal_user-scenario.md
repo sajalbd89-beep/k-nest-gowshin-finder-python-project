@@ -1,6 +1,6 @@
 # K-Nest Goshiwon Finder - User Scenarios
 
-Student: MD Rashedul Islam Sazal (202616321), Konkuk University. All data in this project is fictional.
+Team: sazal (individual project), Konkuk University. All data in this project is fictional.
 
 ## Actor
 **Student** - an international student (for example from Bangladesh) who needs a goshiwon near campus.
