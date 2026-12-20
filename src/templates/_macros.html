@@ -1,0 +1,10 @@
+{% macro won(v) %}<span data-krw="{{ v }}">₩{{ '{:,}'.format(v) }}</span>{% endmacro %}
+{% macro photo(n) %}<img src="{{ url_for('static', filename='building.jpg') }}" alt="Sketch of a goshiwon building"{% if n is even %} class="flip"{% endif %}>{% endmacro %}
+{% macro room(r) %}
+<a class="card room" href="{{ url_for('detail', listing_id=r.id) }}">{{ photo(r.img) }}<div>
+  <h3>{{ r.name }}</h3><p>{{ r.area }}, {{ r.university }}. {{ r.minutes }} min to campus</p>
+  <p class="price">{{ won(r.rent) }} / month</p><p>Deposit {{ won(r.deposit) }}</p>
+  <span class="badge">Score {{ r.score.total }}</span><span class="badge">{{ r.room_type }}</span>
+  {% if r.bangla %}<span class="badge">Bangla help</span>{% endif %}{% if r.source == 'community' %}<span class="badge st">Added by a student</span>{% endif %}
+</div></a>{% endmacro %}
+{% macro options(items, chosen, blank) %}{% if blank %}<option value="">{{ blank }}</option>{% endif %}{% for i in items %}<option{% if i == chosen %} selected{% endif %}>{{ i }}</option>{% endfor %}{% endmacro %}

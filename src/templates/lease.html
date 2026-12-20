@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Lease safety - K-Nest{% endblock %}
+{% block main %}
+<h1>Is your deposit safe in this building?</h1><p class="lead">Ask the owner for the registry paper (<i>deunggibudeungbon</i>). Type the numbers from it here.</p>
+{% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+<div class="two"><form class="card"><input type="hidden" name="run" value="1"><div class="fields" style="grid-template-columns:1fr">
+  {% for key, text in [('debt','Existing debt on the building (₩)'),('deposit','Your deposit (₩)'),('value','Building value (₩)')] %}<label>{{ text }}<input name="{{ key }}" inputmode="numeric" value="{{ v[key] }}"></label>{% endfor %}</div>
+  <button class="btn">Check risk</button><p class="note">Risk = (debt + deposit) / building value. SAFE below 60%, MODERATE 60 to 75%, HIGH above 75%.</p></form>
+<div class="card" style="text-align:center">
+  <svg viewBox="0 0 220 125" width="100%" style="max-width:380px" role="img" aria-label="{% if result %}Risk {{ result.percent }} percent{% else %}Risk gauge{% endif %}" fill="none" stroke-width="18">
+  <path pathLength="100" d="M20 110a90 90 0 0 1 180 0" stroke="#d8433a"/><path pathLength="100" stroke-dasharray="75 100" d="M20 110a90 90 0 0 1 180 0" stroke="#dfa11b"/><path pathLength="100" stroke-dasharray="60 100" d="M20 110a90 90 0 0 1 180 0" stroke="#23a06b"/>
+  {% if result %}<g transform="rotate({{ result.angle }} 110 110)"><path d="M106 110 110 42 114 110z" fill="currentColor"/></g>{% endif %}<circle cx="110" cy="110" r="7" fill="currentColor"/></svg>
+  {% if result %}<p class="big" style="margin:0">{{ result.percent }}%</p><p class="big {{ result.level }}" style="margin:0">{{ result.level }}</p><p>{{ result.advice }}</p>{% else %}<p class="note">Your result appears here.</p>{% endif %}</div></div>
+{% endblock %}

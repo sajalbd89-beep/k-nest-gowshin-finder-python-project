@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% import "_macros.html" as m with context %}
+{% block title %}Find a room - K-Nest{% endblock %}
+{% block main %}
+<h1>Find a goshiwon that fits your money.</h1>
+<p class="lead">Housing Score = 45% affordability + 30% deposit fit + 25% closeness to campus.</p>
+<form class="card"><div class="fields">
+  <label>Area<select name="area">{{ m.options(areas, f.area, 'Any') }}</select></label>
+  <label>University<select name="university">{{ m.options(universities, f.university, 'Any') }}</select></label>
+  <label>Room type<select name="room_type">{{ m.options(room_types, f.room_type, 'Any') }}</select></label>
+  <label>Gender rule<select name="gender">{{ m.options(genders, f.gender, '') }}</select></label>
+  {% for key, text, ph in [('budget','My monthly budget (₩)','500000'),('max_rent','Max rent (₩)','any'),('max_deposit','Max deposit (₩)','any'),('max_minutes','Max minutes to campus','any')] %}
+  <label>{{ text }}<input name="{{ key }}" inputmode="numeric" placeholder="{{ ph }}" value="{{ f.get(key, '') }}"></label>{% endfor %}
+  <label>Sort by<select name="sort">{% for s in sorts %}<option value="{{ s }}"{% if s == f.sort %} selected{% endif %}>{{ {'score':'Best score','rent_asc':'Lowest rent','rent_desc':'Highest rent','deposit_asc':'Lowest deposit','distance':'Closest'}[s] }}</option>{% endfor %}</select></label></div>
+  {% for key, text in [('bangla','Bangla help'),('meals','Free rice'),('utilities','Bills included')] %}<label class="chk"><input type="checkbox" name="{{ key }}" value="1"{% if f.get(key) %} checked{% endif %}>{{ text }}</label>{% endfor %}
+  <p><button class="btn">Show rooms</button> <a class="btn alt" href="{{ url_for('find') }}">Reset</a></p></form>
+<h2 class="mt">{{ results|length }} rooms found</h2>
+{% if results %}<p class="note">Average rent {{ m.won(stats.avg_rent) }}. Score uses a budget of {{ m.won(budget) }}.</p>
+{% else %}<p>No room matches. Try a higher rent or another area.</p>{% endif %}
+<div class="grid">{% for r in results %}{{ m.room(r) }}{% endfor %}</div>
+{% endblock %}

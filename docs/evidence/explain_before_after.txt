@@ -1,0 +1,5 @@
+SELECT * FROM listings WHERE area='Hwayang-dong' AND rent<=450000
+Before (no index)
+   -> SCAN listings
+After (idx_listings_area_rent)
+   -> SEARCH listings USING INDEX idx_listings_area_rent (area=? AND rent<?)

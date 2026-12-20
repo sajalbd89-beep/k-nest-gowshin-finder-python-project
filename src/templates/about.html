@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}About - K-Nest{% endblock %}
+{% block main %}
+<h1>Your first nest in Korea.</h1><p class="lead">K-Nest helps international students in Seoul compare goshiwons before they pay. It is a term project for Basic Programming Using Python at Konkuk University.</p>
+<div class="two"><div class="card"><h2>How it works</h2><p>The browser talks to a Flask app (<code>app.py</code>). The rules are plain functions in <code>logic.py</code>. <code>storage.py</code> reads and writes SQLite, and every write is one transaction.</p></div>
+<div class="card"><h2>What is not real</h2><p>All rooms, prices and exchange rates are sample data. The visa and lease results are simple guides. Check Hi Korea and the building registry before you decide.</p></div></div>
+{% endblock %}

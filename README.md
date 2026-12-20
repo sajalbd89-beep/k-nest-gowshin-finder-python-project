@@ -6,7 +6,7 @@ Konkuk University - Basic Programming Using Python term project. Student: MD Ras
 ## Runtime
 - Python 3.11+
 - Flask 3.x (only external package)
-- SQLite 3 (Python standard library). The project guide's example mentions PostgreSQL 16; this project uses SQLite like the Week 15 sample (see `docs/sazal_report.pdf`, chapter 1 and 5).
+- SQLite 3 (Python standard library). The project guide's example mentions PostgreSQL 16; this project uses SQLite like the Week 15 sample (see `docs/sazal_report.pdf`, chapters 1 and 5).
 
 ## Run (copy and paste)
 ```bash
@@ -28,7 +28,7 @@ cd src && python3 -m unittest      # 44 tests
 ```
 
 ## The 4 demo situations
-Each runs on a throw-away database. Your own data is not touched.
+Each prints its result to the screen so it can be checked, and runs on a throw-away database. Your own data is not touched.
 ```bash
 cd src
 python3 demo.py normal       # 1. normal run: search, add a room

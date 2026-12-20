@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% import "_macros.html" as m with context %}
+{% block title %}Add a room - K-Nest{% endblock %}
+{% block main %}
+<h1>Know a good goshiwon? Add it.</h1><p class="lead">Seniors can share rooms so new students do not start from zero.</p>
+{% if error %}<p class="err" role="alert">Not saved: {{ error }}</p>{% endif %}
+<form class="card" method="post" style="max-width:760px"><div class="fields">
+  <label>Room name<input name="name" value="{{ form.name }}"></label>
+  <label>Area<select name="area">{{ m.options(areas, form.area, 'Choose...') }}</select></label>
+  {% for key, text in [('station','Nearest station'),('rent','Monthly rent (₩)'),('deposit','Deposit (₩)'),('minutes','Minutes to campus'),('min_stay','Minimum stay (months)')] %}<label>{{ text }}<input name="{{ key }}" value="{{ form[key] }}"></label>{% endfor %}
+  <label>Room type<select name="room_type">{{ m.options(room_types, form.room_type, '') }}</select></label>
+  <label>Gender rule<select name="gender">{{ m.options(genders, form.gender, '') }}</select></label></div>
+  {% for key, text in [('bangla','Bangla help'),('meals','Free rice'),('utilities','Bills included')] %}<label class="chk"><input type="checkbox" name="{{ key }}" value="1"{% if request.form.get(key) %} checked{% endif %}>{{ text }}</label>{% endfor %}
+  <label class="mt">Note<textarea name="note" rows="3" maxlength="200">{{ form.note }}</textarea></label>
+  <p><button class="btn">Save room</button></p></form>
+{% endblock %}

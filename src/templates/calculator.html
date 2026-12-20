@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% import "_macros.html" as m with context %}
+{% block title %}Money and budget - K-Nest{% endblock %}
+{% block main %}
+<h1>Will your savings last six months?</h1><p class="lead">Change currency, then test your first six months in Korea.{% if listing %} Rent and deposit are from {{ listing.name }}.{% endif %}</p>
+{% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+<div class="two"><div><div class="card"><h2>Currency converter</h2>
+  <label>Amount<input id="amt" type="number" min="0" value="1000000"></label>
+  <div class="fields mt"><label>From<select id="from">{{ m.options(CURRENCIES, 'KRW', '') }}</select></label><label>To<select id="to">{{ m.options(CURRENCIES, 'BDT', '') }}</select></label></div>
+  <p class="big" id="out" aria-live="polite"></p><button class="btn alt" type="button" id="swap">Swap</button></div>
+ <form class="card mt" method="post" action="{{ url_for('rates_update') }}"><h2>Update the rates</h2><div class="fields">
+  <label>1 USD in KRW<input name="USD_KRW" inputmode="decimal" value="{{ rates.USD_KRW }}"></label>
+  <label>1 USD in BDT<input name="BDT_USD" inputmode="decimal" value="{{ rates.BDT_USD }}"></label></div>
+  {% for pair, ver in rate_versions.items() %}<input type="hidden" name="{{ pair }}_version" value="{{ ver }}">{% endfor %}
+  <button class="btn">Save rates</button><p class="note">Last update: {{ rates_updated }}. Sample values, not live bank rates.</p></form></div>
+<div><form class="card"><h2>6-month runway</h2><input type="hidden" name="run" value="1"><div class="fields">
+  {% for key, text in [('savings','Savings (₩)'),('deposit','Deposit (₩)'),('rent','Monthly rent (₩)'),('living','Food and other (₩/month)'),('allowance','Family money (₩/month)'),('hours','Work hours / week'),('wage','Hourly wage (₩)')] %}
+  <label>{{ text }}<input name="{{ key }}" inputmode="numeric" value="{{ v[key] }}"></label>{% endfor %}</div><button class="btn">Calculate</button></form>
+ {% if result %}<div class="card mt"><h2>{% if result.broke_month %}Your money runs out in month {{ result.broke_month }}.{% else %}Your money lasts all six months.{% endif %}</h2>
+  <div class="row"><span>Money in per month</span><b>{{ m.won(result.income) }}</b></div><div class="row"><span>Money out per month</span><b>{{ m.won(result.spend) }}</b></div><div class="row"><span>After paying the deposit</span><b>{{ m.won(result.start) }}</b></div>
+  <div class="chart" aria-hidden="true">{% for r in result.rows %}<span{% if r.balance < 0 %} class="neg"{% endif %} style="height:{{ r.h }}%"></span>{% endfor %}</div>
+  <div class="months">{% for r in result.rows %}<span>Month {{ r.month }}<br>{{ m.won(r.balance) }}</span>{% endfor %}</div><p class="note">{{ note }}</p></div>{% endif %}</div></div>
+{% endblock %}

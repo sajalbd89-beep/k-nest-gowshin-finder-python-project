@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - K-Nest{% endblock %}
+{% block main %}<h1>{{ title }}</h1><p class="err" role="alert">Error {{ code }}: {{ message }}</p><p><a class="btn" href="{{ url_for('find') }}">Back to rooms</a></p>{% endblock %}

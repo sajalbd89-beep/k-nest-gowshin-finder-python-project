@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}K-Nest Goshiwon Finder{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-krw-per='{{ krw_per|tojson }}'>
+<header><div class="wrap">
+  <a class="brand" href="{{ url_for('home') }}">
+    <svg width="38" height="26" viewBox="0 0 38 26" aria-hidden="true"><path d="M2 10c4 18 30 18 34 0z" fill="#2f6b4b"/><path d="M12 10V5l7-4 7 4v5" fill="none" stroke="#b9521b" stroke-width="2"/></svg>
+    <span>K-Nest<small>Goshiwon finder</small></span></a>
+  <nav>{% for key, ep, text in [('find','find','Find a room'),('calc','calculator','Money & budget'),('lease','lease_check','Lease safety'),('add','add','Add a room'),('about','about','About')] %}
+    <a href="{{ url_for(ep) }}"{% if nav == key %} class="on" aria-current="page"{% endif %}>{{ text }}</a>{% endfor %}</nav>
+  <div class="cur" role="group" aria-label="Currency">{% for c in CURRENCIES %}<button type="button" value="{{ c }}" aria-pressed="{{ 'true' if c == 'KRW' else 'false' }}">{{ c }}</button>{% endfor %}</div>
+  <button type="button" class="theme">Dark / light</button>
+</div></header>
+<main class="wrap">{% block main %}{% endblock %}</main>
+<footer><div class="wrap">Class demo. Rooms, prices and exchange rates are fictional sample data.</div></footer>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
